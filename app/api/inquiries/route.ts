@@ -1,4 +1,5 @@
 import { createRecord, listRecords, type StoredRecord } from "@/lib/store";
+import { verifySession } from "@/lib/auth-session";
 
 export type Inquiry = StoredRecord & {
   name: string;
@@ -11,7 +12,8 @@ export type Inquiry = StoredRecord & {
 export async function GET() {
   const { cookies } = await import("next/headers");
   const cookieStore = await cookies();
-  if (!cookieStore.get("zoabyfix_staff")?.value) {
+  const session = verifySession(cookieStore.get("zoabyfix_staff")?.value, "staff");
+  if (!session) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 

@@ -1,6 +1,7 @@
 import { randomBytes, scryptSync } from "node:crypto";
 import { cookies } from "next/headers";
 import { createRecord, listRecords, type StoredRecord } from "@/lib/store";
+import { verifySession } from "@/lib/auth-session";
 
 export type Account = StoredRecord & {
   name: string;
@@ -13,7 +14,8 @@ export type Account = StoredRecord & {
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();
-  if (!cookieStore.get("zoabyfix_staff")?.value) {
+  const session = verifySession(cookieStore.get("zoabyfix_staff")?.value, "staff");
+  if (!session) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 

@@ -1,4 +1,5 @@
 import { createRecord, listRecords, type StoredRecord } from "@/lib/store";
+import { verifySession } from "@/lib/auth-session";
 
 export type Project = StoredRecord & {
   name: string;
@@ -11,7 +12,8 @@ export type Project = StoredRecord & {
 export async function GET() {
   const { cookies } = await import("next/headers");
   const cookieStore = await cookies();
-  if (!cookieStore.get("zoabyfix_staff")?.value) {
+  const session = verifySession(cookieStore.get("zoabyfix_staff")?.value, "staff");
+  if (!session) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 
@@ -24,6 +26,11 @@ export async function POST(request: Request) {
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const type = typeof body?.type === "string" ? body.type.trim() : "";
   const details = typeof body?.details === "string" ? body.details.trim() : "";
+
+  const { cookies } = await import("next/headers");
+  const cookieStore = await cookies();
+  const session = verifySession(cookieStore.get("zoabyfix_staff")?.value, "staff");
+  if (!session) return Response.json({ error: "Unauthorized." }, { status: 401 });
 
   if (name.length < 2 || !type) {
     return Response.json({ error: "Project name and type are required." }, { status: 400 });

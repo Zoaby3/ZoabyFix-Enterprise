@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { updateRecord, type StoredRecord } from "@/lib/store";
+import { verifySession } from "@/lib/auth-session";
 
 type Account = StoredRecord & {
   name: string;
@@ -13,7 +14,8 @@ type Account = StoredRecord & {
 export async function PATCH(request: Request, context: RouteContext<"/api/accounts/[id]">) {
   const { id } = await context.params;
   const cookieStore = await cookies();
-  if (cookieStore.get("zoabyfix_account")?.value !== id) {
+  const session = verifySession(cookieStore.get("zoabyfix_account")?.value, "customer");
+  if (!session || session.sub !== id) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 

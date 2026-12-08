@@ -1,6 +1,7 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { listRecords, updateRecord, type StoredRecord } from "@/lib/store";
+import { verifySession } from "@/lib/auth-session";
 
 type StaffMember = StoredRecord & {
   name: string;
@@ -12,7 +13,8 @@ type StaffMember = StoredRecord & {
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();
-  const email = cookieStore.get("zoabyfix_staff")?.value?.toLowerCase();
+  const session = verifySession(cookieStore.get("zoabyfix_staff")?.value, "staff");
+  const email = session?.sub?.toLowerCase();
   if (!email) return Response.json({ error: "Unauthorized." }, { status: 401 });
 
   const body = await request.json().catch(() => null);

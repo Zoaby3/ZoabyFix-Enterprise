@@ -1,9 +1,11 @@
 import { cookies } from "next/headers";
 import { deleteRecord } from "@/lib/store";
+import { verifySession } from "@/lib/auth-session";
 
 export async function DELETE(_request: Request, context: RouteContext<"/api/staff/members/[id]">) {
   const cookieStore = await cookies();
-  const email = cookieStore.get("zoabyfix_staff")?.value?.toLowerCase();
+  const session = verifySession(cookieStore.get("zoabyfix_staff")?.value, "staff");
+  const email = session?.sub?.toLowerCase();
   const superAdmin = (process.env.STAFF_EMAIL ?? "kiruikipkogei@gmail.com").toLowerCase();
 
   if (email !== superAdmin) {

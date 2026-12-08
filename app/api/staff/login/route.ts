@@ -23,22 +23,31 @@ export async function POST(request: Request) {
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
 
+  if (!email || !password) {
+    return Response.json({ error: "Email and password are required." }, { status: 400 });
+  }
+
   let authenticatedEmail: string | null = null;
   let requiresPasswordReset = false;
 
-  if (email === STAFF_EMAIL.toLowerCase() && password === STAFF_PASSWORD) {
-    authenticatedEmail = STAFF_EMAIL;
-  } else {
-    const members = await listRecords<StaffMember>("staff_members");
-    const member = members.find((item) => item.email === email);
-    if (member) {
-      const candidate = scryptSync(password, member.passwordSalt, 64);
-      const expected = Buffer.from(member.passwordHash, "hex");
-      if (candidate.length === expected.length && timingSafeEqual(candidate, expected)) {
-        authenticatedEmail = member.email;
-        requiresPasswordReset = member.mustResetPassword ?? false;
+  try {
+    if (email === STAFF_EMAIL.toLowerCase() && password === STAFF_PASSWORD) {
+      authenticatedEmail = STAFF_EMAIL;
+    } else {
+      const members = await listRecords<StaffMember>("staff_members");
+      const member = members.find((item) => item.email.toLowerCase() === email);
+      if (member?.passwordSalt && member.passwordHash) {
+        const candidate = scryptSync(password, member.passwordSalt, 64);
+        const expected = Buffer.from(member.passwordHash, "hex");
+        if (candidate.length === expected.length && timingSafeEqual(candidate, expected)) {
+          authenticatedEmail = member.email;
+          requiresPasswordReset = member.mustResetPassword ?? false;
+        }
       }
     }
+  } catch (error) {
+    console.error("Staff login failed:", error);
+    return Response.json({ error: "Staff login is temporarily unavailable. Please try again." }, { status: 503 });
   }
 
   if (!authenticatedEmail) {
