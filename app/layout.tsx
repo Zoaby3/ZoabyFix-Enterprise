@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   },
   description: "Custom web development and ready-made login pages, forms, and payment templates.",
   applicationName: "ZoabyFix",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
   keywords: [
     "ZoabyFix",
     "custom websites",
@@ -25,15 +29,27 @@ export const metadata: Metadata = {
     siteName: "ZoabyFix",
     title: "ZoabyFix — Websites and digital templates",
     description: "Custom web development and ready-made login pages, forms, and payment templates.",
+    images: [
+      {
+        url: "https://zoabyfix.vercel.app/logo.png",
+        width: 1024,
+        height: 1024,
+        alt: "ZoabyFix logo",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "ZoabyFix — Websites and digital templates",
     description: "Custom web development and ready-made login pages, forms, and payment templates.",
+    images: ["https://zoabyfix.vercel.app/logo.png"],
   },
   robots: {
     index: true,
     follow: true,
+  },
+  verification: {
+    google: "google974664dc0c89dcfc",
   },
 };
 

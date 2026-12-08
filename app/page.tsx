@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 
 const templates = [
@@ -49,7 +50,7 @@ export default function LandingPage() {
 		<main className="public-site">
 			<header className="public-nav">
 				<Link href="/" className="public-brand">
-					<span className="public-brand-mark">Z</span>
+					<span className="public-brand-mark"><Image src="/logo.png" alt="" width={34} height={34} priority /></span>
 					<strong>ZoabyFix</strong>
 				</Link>
 				<nav aria-label="Public navigation">

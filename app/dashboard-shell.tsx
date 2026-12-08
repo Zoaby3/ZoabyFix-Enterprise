@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 const navItems = [
 	{ label: "Overview", href: "/dashboard", icon: "grid" },
@@ -109,7 +110,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 			<aside className="sidebar">
 				<Link href="/" className="brand">
 					<div className="brand-mark">
-						<span>Z</span>
+						<Image src="/logo.png" alt="" width={36} height={36} priority />
 					</div>
 					<span>ZoabyFix</span>
 				</Link>
@@ -151,7 +152,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 				<header className="topbar">
 					<Link href="/" className="mobile-brand">
 						<div className="brand-mark">
-							<span>Z</span>
+							<Image src="/logo.png" alt="" width={36} height={36} />
 						</div>
 						<span>ZoabyFix</span>
 					</Link>
