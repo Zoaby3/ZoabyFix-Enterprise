@@ -45,6 +45,17 @@ export default function LandingPage() {
 			})
 			.catch(() => setAccountActive(false));
 	}, []);
+	useEffect(() => {
+		const error = new URLSearchParams(window.location.search).get("error");
+		if (error) {
+			try {
+				window.history.replaceState(null, "", window.location.pathname);
+			} catch {}
+			// OAuth responses arrive via an external redirect, so the error can only be applied after the component mounts.
+			setFormError(decodeURIComponent(error)); // eslint-disable-line react-hooks/set-state-in-effect
+			setLoginPage(true);
+		}
+	}, []);
 
 	return (
 		<main className="public-site">
@@ -259,7 +270,7 @@ export default function LandingPage() {
 						Your inquiries:{" "}
 						<strong>{inquiryCount}</strong>
 					</p>
-					<button onClick={() => "https://api.whatsapp.com/send/?phone=%2B254706746067&text&type=phone_number&app_absent=0"}>
+					<button onClick={() => { window.location.href = "https://api.whatsapp.com/send/?phone=%2B254706746067&text&type=phone_number&app_absent=0"; }}>
 						whatsapp us
 					</button>
 				</div>
@@ -417,6 +428,15 @@ export default function LandingPage() {
 								<input name="password" type="password" required placeholder="Account password" />
 							</label>
 							{formError && <p className="form-error" role="alert">{formError}</p>}
+							<p className="form-divider"><span>Or continue with</span></p>
+							<div className="social-logins">
+								<button type="button" className="social-button social-button--google" onClick={() => { window.location.href = "/api/auth/google/start"; }}>
+									<span className="social-button-mark">G</span> Continue with Google
+								</button>
+								<button type="button" className="social-button social-button--apple" onClick={() => { window.location.href = "/api/auth/apple/start"; }}>
+									<span className="social-button-mark">A</span> Continue with Apple
+								</button>
+							</div>
 							<div className="dialog-actions">
 								<button type="button" className="secondary-button" onClick={() => setLoginPage(false)}>Cancel</button>
 								<button type="submit" className="primary-button" disabled={formBusy}>{formBusy ? "Signing in…" : "Log in"}</button>
