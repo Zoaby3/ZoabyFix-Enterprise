@@ -6,10 +6,8 @@ export async function GET() {
   const baseUrl = process.env.BASE_URL || process.env.NEXTAUTH_URL || "";
   const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${baseUrl}/api/auth/google/callback`;
   if (!clientId) {
-    return NextResponse.json(
-      { error: "Google login is not configured on the server." },
-      { status: 503 },
-    );
+    const baseUrl = process.env.BASE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000";
+    return NextResponse.redirect(`${baseUrl.replace(/\/+$/, "")}/?error=Google+login+is+not+configured+on+the+server.`);
   }
 
   const state = randomBytes(16).toString("hex");
