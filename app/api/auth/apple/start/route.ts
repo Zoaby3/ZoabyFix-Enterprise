@@ -6,7 +6,13 @@ export async function GET() {
   const baseUrl = process.env.BASE_URL || process.env.NEXTAUTH_URL || "";
   const redirectUri = process.env.APPLE_REDIRECT_URI || `${baseUrl}/api/auth/apple/callback`;
   if (!clientId) {
-    const baseUrl = process.env.BASE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000";
+    const baseUrl = process.env.BASE_URL || process.env.NEXTAUTH_URL;
+    if (!baseUrl) {
+      return new NextResponse(
+        `<html><body><p>Apple login is not configured. Set <code>BASE_URL</code> and <code>APPLE_CLIENT_ID</code> on the server.</p></body></html>`,
+        { status: 503, headers: { "Content-Type": "text/html" } },
+      );
+    }
     return NextResponse.redirect(`${baseUrl.replace(/\/+$/, "")}/?error=Apple+login+is+not+configured+on+the+server.`);
   }
 
